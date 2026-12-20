@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prompt Viral AI</title>
+<meta name="claude:search" content="Prompt Viral AI: plataforma com login por e-mail e senha e uma galeria de prompts para criar vídeos com IA. Cards verticais escuros com neon roxo e azul, vídeo de exemplo, nome do prompt e botão Copiar Prompt. Tem configurações de perfil com foto, nome e troca de senha.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#05020d;--card:#0c0818;--g:#b44cff;--gd:#5b2bb8;--b:#27c4ff;--tx:#eee8fb;--mu:#9a8fb8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a0f5c 0%,var(--bg) 55%);min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.grad{background:linear-gradient(90deg,#d62bff,#5a3bff 55%,#17d0ff)}
+.btn{background:transparent;color:var(--tx);border:1px solid var(--gd);border-radius:14px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--g)}
+.btn.pri{background:linear-gradient(90deg,#d62bff,#5a3bff 55%,#17d0ff);border:0;color:#fff;font-weight:700}
+.btn.sm{padding:6px 10px;font-size:13px}
+/* login */
+#login{max-width:420px;margin:auto;padding:36px 22px 40px;text-align:center}
+.logo{width:92px;height:92px;margin:0 auto 14px;border-radius:24px;border:2px solid var(--b);box-shadow:0 0 28px #8a3cff88;display:grid;place-items:center;background:#0b0620}
+h1.brand{margin:0;font-size:46px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-1px}
+.brand .a{display:block;color:#f2f2f8}
+.brand .b{background:linear-gradient(90deg,#e23bff,#8a5bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .ai{display:inline-block;margin-left:8px;padding:0 10px;border:2px solid var(--b);border-radius:12px;color:#fff;font-size:34px;box-shadow:0 0 18px #27c4ff66}
+.sub{font-style:italic;font-weight:600;margin:14px 0 30px;color:#f2eefc}
+.fl{text-align:left;font-size:13px;font-weight:700;letter-spacing:.5px;color:#e6ddfa;margin:16px 0 8px}
+.inp{display:flex;align-items:center;gap:10px;border:1.5px solid var(--g);border-radius:18px;padding:0 14px;background:#07040f;box-shadow:0 0 16px #b44cff44}
+.inp input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--tx);font:inherit;font-size:16px;padding:15px 0}
+.inp .ic{background:transparent;border:0;color:var(--mu);padding:4px}
+#go{width:100%;margin-top:26px;padding:16px;border-radius:22px;font-size:18px;box-shadow:0 0 24px #7a4cff77}
+.err{color:#ff8b9b;font-size:13px;min-height:1.3em;margin-top:12px}
+/* app */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 6px;max-width:1200px;margin:auto}
+header h2{margin:0;font-size:20px}
+.me{display:flex;align-items:center;gap:8px}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#d62bff,#17d0ff);display:grid;place-items:center;font-weight:700;color:#fff;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.grid{max-width:1200px;margin:auto;padding:36px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:36px 18px}
+.item{position:relative}
+.tab{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);border:1px solid var(--gd);color:#d9cff2;border-radius:10px;padding:5px 14px;font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--gd);border-radius:20px;overflow:hidden;position:relative;aspect-ratio:9/16;box-shadow:0 0 18px #5b2bb833}
+.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b0620}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--mu);font-size:13px;background:linear-gradient(160deg,#150a2e,#07040f)}
+.card>.btn{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(7,4,15,.78);backdrop-filter:blur(6px);z-index:2}
+.card>.btn.ok{border-color:var(--b);color:var(--b)}
+.msg{max-width:1200px;margin:40px auto;padding:0 20px;color:var(--mu);text-align:center}
+dialog{background:#0c0818;color:var(--tx);border:1px solid var(--gd);border-radius:18px;padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog label{display:block;font-size:13px;color:var(--mu);margin:14px 0 6px}
+dialog input[type=text],dialog input[type=password]{width:100%;background:#07040f;border:1px solid var(--gd);color:var(--tx);border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.pp{display:flex;align-items:center;gap:14px}
+.pp .av{width:64px;height:64px;font-size:24px}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="logo"><svg width="54" height="54" viewBox="0 0 54 54"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d62bff"/><stop offset="1" stop-color="#17d0ff"/></linearGradient></defs><path d="M17 10l26 17-26 17z" fill="url(#lg)"/><path d="M26 22l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff"/></svg></div>
+  <h1 class="brand"><span class="a">Prompt</span><span class="b">Viral</span><span class="ai">AI</span></h1>
+  <div class="sub">Crie Vídeos Incríveis com IA</div>
+  <div class="fl">E-MAIL DE ACESSO</div>
+  <div class="inp"><span>✉</span><input id="em" type="email" placeholder="seu@email.com" autocomplete="username"></div>
+  <div class="fl">SENHA</div>
+  <div class="inp"><span>🔒</span><input id="pw" type="password" placeholder="••••••••" autocomplete="current-password"><button class="ic" id="eye" type="button" aria-label="Mostrar senha">👁</button></div>
+  <div class="err" id="lerr"></div>
+  <button class="btn pri" id="go" disabled>Acessar Plataforma</button>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <h2>Galeria de Prompts</h2>
+    <div class="me">
+      <div class="av" id="hav"></div>
+      <button class="btn sm" id="cfg">Configurações</button>
+      <button class="btn sm" id="out">Sair</button>
+    </div>
+  </header>
+  <div class="msg" id="msg" hidden></div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<dialog id="dlg">
+  <h3 style="margin:0 0 4px">Configurações</h3>
+  <div class="pp" style="margin-top:12px"><div class="av" id="pav"></div><input type="file" id="pf" accept="image/*"></div>
+  <label>Nome</label><input type="text" id="pn" maxlength="40">
+  <label>Nova senha (deixe em branco para manter)</label><input type="password" id="p1" autocomplete="new-password">
+  <label>Repetir nova senha</label><input type="password" id="p2" autocomplete="new-password">
+  <div class="err" id="serr"></div>
+  <div class="row"><button class="btn" id="sc">Fechar</button><button class="btn pri" id="ss">Salvar</button></div>
+</dialog>
+
+<script src="prompts.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var DEFAULT_PW='prompt#123',me=null;
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+  async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  async function kdf(pw,salt){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);var b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:200000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  function rnd(){return Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+  function setAv(el,m){el.textContent='';if(m&&m.photo){var i=document.createElement('img');i.src=m.photo;el.appendChild(i)}else el.textContent=((m&&(m.name||m.email))||'?').trim().charAt(0).toUpperCase()}
+  function getAcc(eh){try{return JSON.parse(ls('pv_acc_'+eh)||'{}')}catch(e){return {}}}
+
+  $('eye').onclick=function(){var p=$('pw');p.type=p.type==='password'?'text':'password'};
+  $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click()});
+  $('go').disabled=false;
+  $('go').onclick=async function(){
+    var em=$('em').value.trim().toLowerCase(),pw=$('pw').value,le=$('lerr'),btn=this;le.textContent='';
+    if(!/^\S+@\S+\.\S+$/.test(em)){le.textContent='Digite um e-mail válido.';return}
+    if(!pw){le.textContent='Digite a senha.';return}
+    btn.disabled=true;
+    try{
+      var eh=await sha('e:'+em),acc=getAcc(eh),ok=acc.passHash?(await kdf(pw,acc.salt))===acc.passHash:pw===DEFAULT_PW;
+      if(!ok)le.textContent='E-mail ou senha incorretos.';
+      else{ls('pv_s',JSON.stringify({eh:eh,email:em}));enter(eh,em,acc)}
+    }catch(e){le.textContent='Não foi possível entrar. Tente de novo.'}
+    btn.disabled=false;
+  };
+  $('out').onclick=function(){ls('pv_s',null);me=null;$('app').hidden=true;$('login').hidden=false;$('pw').value=''};
+  function enter(eh,email,acc){
+    me={eh:eh,email:email,name:acc.name||'',photo:acc.photo||null,passHash:acc.passHash||null,salt:acc.salt||null};
+    $('login').hidden=true;$('app').hidden=false;setAv($('hav'),me);render();
+  }
+
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(function(){return fb(t)});
+    return fb(t);
+  }
+  function fb(t){return new Promise(function(r){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();r()})}
+
+  var rendered=false;
+  function render(){
+    if(rendered)return;rendered=true;
+    var grid=$('grid');
+    window.PROMPTS.forEach(function(it){
+      var w=document.createElement('div');w.className='item';
+      var tab=document.createElement('div');tab.className='tab';tab.textContent=it.name;w.appendChild(tab);
+      var c=document.createElement('div');c.className='card';
+      if(it.video){
+        var v=document.createElement('video');v.className='media';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
+        v.setAttribute('playsinline','');v.src=it.video;
+        v.oncanplay=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};
+        c.appendChild(v);
+      }else{
+        var p=document.createElement('div');p.className='ph';p.textContent='Sem vídeo';c.appendChild(p);
+      }
+      var b=document.createElement('button');b.className='btn';b.textContent='⧉ Copiar Prompt';
+      b.onclick=function(){copyText(it.prompt).then(function(){b.textContent='✓ Copiado!';b.classList.add('ok');setTimeout(function(){b.textContent='⧉ Copiar Prompt';b.classList.remove('ok')},1500)})};
+      c.appendChild(b);w.appendChild(c);grid.appendChild(w);
+    });
+  }
+
+  var newPhoto=null;
+  function toDataUrl(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=128,cv=document.createElement('canvas');cv.width=cv.height=s;var x=cv.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);res(cv.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
+  $('cfg').onclick=function(){newPhoto=null;$('pn').value=me.name;$('p1').value='';$('p2').value='';$('pf').value='';$('serr').textContent='';setAv($('pav'),me);$('dlg').showModal()};
+  $('sc').onclick=function(){$('dlg').close()};
+  $('pf').onchange=async function(){var f=this.files[0];if(!f)return;try{newPhoto=await toDataUrl(f);setAv($('pav'),{photo:newPhoto})}catch(e){$('serr').textContent='Imagem inválida.'}};
+  $('ss').onclick=async function(){
+    var btn=this,se=$('serr'),p1=$('p1').value,p2=$('p2').value;se.textContent='';
+    if(p1&&p1.length<6){se.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+    if(p1!==p2){se.textContent='As senhas não conferem.';return}
+    btn.disabled=true;
+    try{
+      var salt=me.salt,passHash=me.passHash;if(p1){salt=rnd();passHash=await kdf(p1,salt)}
+      me.name=$('pn').value.trim();if(newPhoto)me.photo=newPhoto;me.salt=salt;me.passHash=passHash;
+      ls('pv_acc_'+me.eh,JSON.stringify({name:me.name,photo:me.photo,passHash:passHash,salt:salt}));
+      setAv($('hav'),me);$('dlg').close();
+    }catch(e){se.textContent='Não foi possível salvar.'}
+    btn.disabled=false;
+  };
+
+  var s=ls('pv_s');if(s){try{var o=JSON.parse(s);enter(o.eh,o.email,getAcc(o.eh))}catch(e){}}
+})();
+</script>
+</body>
+</html>
