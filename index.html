@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <title>Prompt Viral AI</title>
 <meta name="claude:search" content="Prompt Viral AI: plataforma com login por e-mail e senha e uma galeria de prompts para criar vídeos com IA. Cards verticais escuros com neon roxo e azul, vídeo de exemplo, nome do prompt e botão Copiar Prompt. Tem configurações de perfil com foto, nome e troca de senha.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prompt Viral">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{color-scheme:dark;--bg:#05020d;--card:#0c0818;--g:#b44cff;--gd:#5b2bb8;--b:#27c4ff;--tx:#eee8fb;--mu:#9a8fb8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#000;--card:#0c0818;--g:#b44cff;--gd:#5b2bb8;--b:#27c4ff;--tx:#eee8fb;--mu:#9a8fb8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a0f5c 0%,var(--bg) 55%);min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#000;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 [hidden]{display:none!important}
 button{font:inherit;cursor:pointer}
 .grad{background:linear-gradient(90deg,#d62bff,#5a3bff 55%,#17d0ff)}
@@ -52,20 +60,27 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .pp{display:flex;align-items:center;gap:14px}
 .pp .av{width:64px;height:64px;font-size:24px}
+.biglogo{width:min(340px,82vw);display:block;margin:0 auto 10px}
+.hint{color:var(--mu);font-size:13px;margin-top:16px;line-height:1.4}
+dialog textarea{width:100%;min-height:140px;background:#07040f;border:1px solid var(--gd);color:var(--tx);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+dialog input[type=file]{color:var(--mu);max-width:100%}
+.adm{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.btn.danger{border-color:#7a2a2a;color:#ff8b8b}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <section id="login">
-  <div class="logo"><svg width="54" height="54" viewBox="0 0 54 54"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d62bff"/><stop offset="1" stop-color="#17d0ff"/></linearGradient></defs><path d="M17 10l26 17-26 17z" fill="url(#lg)"/><path d="M26 22l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff"/></svg></div>
-  <h1 class="brand"><span class="a">Prompt</span><span class="b">Viral</span><span class="ai">AI</span></h1>
-  <div class="sub">Crie Vídeos Incríveis com IA</div>
+  <img class="biglogo" src="icons/logo.jpg" alt="Prompt Viral AI">
   <div class="fl">E-MAIL DE ACESSO</div>
   <div class="inp"><span>✉</span><input id="em" type="email" placeholder="seu@email.com" autocomplete="username"></div>
   <div class="fl">SENHA</div>
   <div class="inp"><span>🔒</span><input id="pw" type="password" placeholder="••••••••" autocomplete="current-password"><button class="ic" id="eye" type="button" aria-label="Mostrar senha">👁</button></div>
   <div class="err" id="lerr"></div>
   <button class="btn pri" id="go" disabled>Acessar Plataforma</button>
+  <button class="btn" id="inst" style="margin-top:14px;width:100%" hidden>⬇ Instalar app</button>
+  <div class="hint" id="ioshint" hidden>No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</div>
 </section>
 
 <div id="app" hidden>
@@ -73,6 +88,7 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
     <h2>Galeria de Prompts</h2>
     <div class="me">
       <div class="av" id="hav"></div>
+      <button class="btn pri sm" id="addp" hidden>+ Novo prompt</button>
       <button class="btn sm" id="cfg">Configurações</button>
       <button class="btn sm" id="out">Sair</button>
     </div>
@@ -89,6 +105,16 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
   <label>Repetir nova senha</label><input type="password" id="p2" autocomplete="new-password">
   <div class="err" id="serr"></div>
   <div class="row"><button class="btn" id="sc">Fechar</button><button class="btn pri" id="ss">Salvar</button></div>
+</dialog>
+
+<dialog id="adlg">
+  <h3 id="adt" style="margin:0 0 4px">Novo prompt</h3>
+  <label>Nome do prompt</label><input type="text" id="afn" maxlength="80">
+  <label>Prompt</label><textarea id="afp"></textarea>
+  <label>Vídeo (opcional)</label><input type="file" id="afv" accept="video/mp4,video/webm,video/quicktime,video/*">
+  <label id="afrl" hidden style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="afr"> Remover o vídeo atual</label>
+  <div class="err" id="aerr"></div>
+  <div class="row"><button class="btn" id="ac">Cancelar</button><button class="btn pri" id="asv">Salvar</button></div>
 </dialog>
 
 <script src="prompts.js"></script>
@@ -112,15 +138,18 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
     if(!pw){le.textContent='Digite a senha.';return}
     btn.disabled=true;
     try{
-      var eh=await sha('e:'+em),acc=getAcc(eh),ok=acc.passHash?(await kdf(pw,acc.salt))===acc.passHash:pw===DEFAULT_PW;
+      var eh=await sha('e:'+em),acc=getAcc(eh),ok;
+      if(em===OWNER){ok=false;try{await sbLogin(em,pw);ok=true}catch(e){}}
+      else ok=acc.passHash?(await kdf(pw,acc.salt))===acc.passHash:pw===DEFAULT_PW;
       if(!ok)le.textContent='E-mail ou senha incorretos.';
       else{ls('pv_s',JSON.stringify({eh:eh,email:em}));enter(eh,em,acc)}
     }catch(e){le.textContent='Não foi possível entrar. Tente de novo.'}
     btn.disabled=false;
   };
-  $('out').onclick=function(){ls('pv_s',null);me=null;$('app').hidden=true;$('login').hidden=false;$('pw').value=''};
+  $('out').onclick=function(){ls('pv_s',null);ls('pv_sb',null);tok=null;rendered=false;$('grid').textContent='';me=null;$('app').hidden=true;$('login').hidden=false;$('pw').value=''};
   function enter(eh,email,acc){
-    me={eh:eh,email:email,name:acc.name||'',photo:acc.photo||null,passHash:acc.passHash||null,salt:acc.salt||null};
+    me={eh:eh,email:email,name:acc.name||'',photo:acc.photo||null,passHash:acc.passHash||null,salt:acc.salt||null,admin:email===OWNER&&!!tok};
+    $('addp').hidden=!me.admin;
     $('login').hidden=true;$('app').hidden=false;setAv($('hav'),me);render();
   }
 
@@ -130,27 +159,162 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
   }
   function fb(t){return new Promise(function(r){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();r()})}
 
-  var rendered=false;
+  var SB='https://vaoqgsnsnwmthytffndz.supabase.co',KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhb3Fnc25zbndtdGh5dGZmbmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjY2OTEsImV4cCI6MjExMzM0MjY5MX0.24MuQp_YYeGQSJg-QhXgaDjbtDb0CQ2YLVo9rU-BzFg",OWNER='erickrodriguesdacruz360@gmail.com',tok=null,remote={},PL=[],rendered=false,editingP=null;
+  var HA={apikey:KEY,Authorization:'Bearer '+KEY};
+  /* ---- sessão do dono (Supabase Auth) ---- */
+  function sbSave(j){tok=j.access_token;ls('pv_sb',JSON.stringify({a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in||3600)*1000}))}
+  async function sbLogin(em,pw){
+    var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
+    if(!r.ok)throw 0;sbSave(await r.json());
+  }
+  async function ensureTok(){
+    var s=null;try{s=JSON.parse(ls('pv_sb')||'null')}catch(e){}
+    if(!s)return false;
+    if(s.e-Date.now()>60000){tok=s.a;return true}
+    try{
+      var r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})});
+      if(!r.ok){ls('pv_sb',null);tok=null;return false}
+      sbSave(await r.json());return true;
+    }catch(e){return false}
+  }
+  async function adm(method,path,body,extra){
+    if(!(await ensureTok()))throw new Error('Sessão expirada. Saia e entre de novo.');
+    var h={apikey:KEY,Authorization:'Bearer '+tok};if(body!==undefined)h['Content-Type']='application/json';
+    for(var k in (extra||{}))h[k]=extra[k];
+    var r=await fetch(SB+path,{method:method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+    if(!r.ok){var t='';try{t=(await r.json()).message||''}catch(e){}throw new Error(t||('Erro '+r.status))}
+    return r;
+  }
+  async function admUpload(id,f){
+    if(!(await ensureTok()))throw new Error('Sessão expirada. Saia e entre de novo.');
+    var r=await fetch(SB+'/storage/v1/object/videos/'+encodeURIComponent(id),{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':f.type,'x-upsert':'true','cache-control':'3600'},body:f});
+    if(!r.ok){var t='';try{t=(await r.json()).message||''}catch(e){}throw new Error(t||'Erro ao enviar o vídeo')}
+    remote[id]=1;
+  }
+  /* ---- dados ---- */
+  function loadRemote(){
+    remote={};
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},6000);
+    return fetch(SB+'/storage/v1/object/list/videos',{method:'POST',signal:ctl.signal,headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:1000})})
+      .then(function(r){return r.ok?r.json():[]}).then(function(a){a.forEach(function(o){if(o&&o.name)remote[o.name]=1})}).catch(function(){}).then(function(){clearTimeout(to)});
+  }
+  function loadPrompts(){
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},6000);
+    return fetch(SB+'/rest/v1/prompts?select=id,name,prompt,video,sort_order,back&order=sort_order.asc',{signal:ctl.signal,headers:HA})
+      .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){PL=a})
+      .catch(function(){PL=window.PROMPTS.map(function(x,i){return{id:x.id,name:x.name,prompt:x.prompt,video:x.video,back:x.back,sort_order:i}})})
+      .then(function(){clearTimeout(to)});
+  }
+  function rsrc(it){return remote[it.id]?SB+'/storage/v1/object/public/videos/'+it.id:(it.video||null)}
+  function mkVideo(src){
+    var v=document.createElement('video');v.className='media';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
+    v.setAttribute('playsinline','');v.src=src;
+    v.oncanplay=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};
+    return v;
+  }
+  function upload(it,btn,ph,card){
+    var inp=document.createElement('input');inp.type='file';inp.accept='video/mp4,video/webm,video/quicktime,video/*';
+    inp.onchange=async function(){
+      var f=inp.files[0];if(!f)return;
+      if(!/^video\//.test(f.type)){btn.textContent='Escolha um vídeo';return}
+      if(f.size>50*1024*1024){btn.textContent='Máximo 50 MB';setTimeout(function(){btn.textContent='+ Adicionar vídeo'},2500);return}
+      btn.disabled=true;btn.textContent='Enviando…';
+      try{
+        var r=await fetch(SB+'/storage/v1/object/videos/'+encodeURIComponent(it.id),{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':f.type,'cache-control':'3600'},body:f});
+        if(r.ok){remote[it.id]=1;ph.remove();card.insertBefore(mkVideo(SB+'/storage/v1/object/public/videos/'+it.id+'?t='+Date.now()),card.firstChild);return}
+        var j={};try{j=await r.json()}catch(e){}
+        var dup=r.status===409||/duplicate|already exists/i.test((j.message||'')+(j.error||''));
+        btn.textContent=dup?'Alguém já adicionou':'Erro ao enviar';
+        if(dup){setTimeout(function(){reload()},1500)}
+      }catch(e){btn.textContent='Erro ao enviar'}
+      btn.disabled=false;
+      if(!/já/.test(btn.textContent))setTimeout(function(){btn.textContent='+ Adicionar vídeo'},2500);
+    };
+    inp.click();
+  }
   function render(){
     if(rendered)return;rendered=true;
+    var m=$('msg');m.hidden=false;m.textContent='Carregando…';
+    Promise.all([loadPrompts(),loadRemote()]).then(function(){m.hidden=true;build()});
+  }
+  function reload(){return Promise.all([loadPrompts(),loadRemote()]).then(function(){$('grid').textContent='';build()})}
+  function build(){
     var grid=$('grid');
-    window.PROMPTS.forEach(function(it){
+    var list=PL.slice();
+    list.sort(function(a,b){
+      var ga=a.back?2:(rsrc(a)?0:1),gb=b.back?2:(rsrc(b)?0:1);
+      return ga-gb||a.sort_order-b.sort_order;
+    });
+    if(!list.length){$('msg').hidden=false;$('msg').textContent='Nenhum prompt ainda.'}
+    list.forEach(function(it){
+      var src=rsrc(it);
       var w=document.createElement('div');w.className='item';
       var tab=document.createElement('div');tab.className='tab';tab.textContent=it.name;w.appendChild(tab);
       var c=document.createElement('div');c.className='card';
-      if(it.video){
-        var v=document.createElement('video');v.className='media';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
-        v.setAttribute('playsinline','');v.src=it.video;
-        v.oncanplay=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};
-        c.appendChild(v);
-      }else{
-        var p=document.createElement('div');p.className='ph';p.textContent='Sem vídeo';c.appendChild(p);
+      if(src){c.appendChild(mkVideo(src))}
+      else{
+        var p=document.createElement('div');p.className='ph';
+        var sp=document.createElement('span');sp.textContent='Sem vídeo';p.appendChild(sp);
+        var ab=document.createElement('button');ab.className='btn sm';ab.textContent='+ Adicionar vídeo';ab.style.marginTop='18px';
+        ab.onclick=function(){upload(it,ab,p,c)};
+        p.appendChild(ab);c.appendChild(p);
       }
       var b=document.createElement('button');b.className='btn';b.textContent='⧉ Copiar Prompt';
       b.onclick=function(){copyText(it.prompt).then(function(){b.textContent='✓ Copiado!';b.classList.add('ok');setTimeout(function(){b.textContent='⧉ Copiar Prompt';b.classList.remove('ok')},1500)})};
-      c.appendChild(b);w.appendChild(c);grid.appendChild(w);
+      c.appendChild(b);w.appendChild(c);
+      if(me&&me.admin){
+        var ar=document.createElement('div');ar.className='adm';
+        var e=document.createElement('button');e.className='btn sm';e.textContent='Editar';e.onclick=function(){openA(it)};
+        var d=document.createElement('button');d.className='btn sm danger';d.textContent='Excluir';
+        d.onclick=async function(){
+          if(!d.dataset.sure){d.dataset.sure='1';d.textContent='Confirmar?';setTimeout(function(){delete d.dataset.sure;d.textContent='Excluir'},3000);return}
+          d.disabled=true;
+          try{
+            await adm('DELETE','/rest/v1/prompts?id=eq.'+encodeURIComponent(it.id));
+            if(remote[it.id])await adm('DELETE','/storage/v1/object/videos/'+encodeURIComponent(it.id)).catch(function(){});
+            await reload();
+          }catch(x){d.textContent='Erro: '+(x.message||'falhou');d.disabled=false}
+        };
+        ar.appendChild(e);ar.appendChild(d);w.appendChild(ar);
+      }
+      grid.appendChild(w);
     });
   }
+  /* ---- painel do dono: novo / editar ---- */
+  function openA(it){
+    editingP=it||null;
+    $('adt').textContent=it?'Editar prompt':'Novo prompt';
+    $('afn').value=it?it.name:'';$('afp').value=it?it.prompt:'';$('afv').value='';$('afr').checked=false;$('aerr').textContent='';
+    $('afrl').hidden=!(it&&rsrc(it));
+    $('adlg').showModal();
+  }
+  $('addp').onclick=function(){openA(null)};
+  $('ac').onclick=function(){$('adlg').close()};
+  $('asv').onclick=async function(){
+    var btn=this,er=$('aerr'),name=$('afn').value.trim(),pr=$('afp').value.trim(),f=$('afv').files[0];
+    er.textContent='';
+    if(!name||!pr){er.textContent='Preencha o nome e o prompt.';return}
+    if(f&&!/^video\//.test(f.type)){er.textContent='Escolha um arquivo de vídeo.';return}
+    if(f&&f.size>50*1024*1024){er.textContent='O vídeo pode ter no máximo 50 MB.';return}
+    btn.disabled=true;
+    try{
+      var id;
+      if(editingP){
+        id=editingP.id;
+        await adm('PATCH','/rest/v1/prompts?id=eq.'+encodeURIComponent(id),{name:name,prompt:pr});
+        if($('afr').checked&&!f){
+          if(remote[id])await adm('DELETE','/storage/v1/object/videos/'+encodeURIComponent(id));
+          await adm('PATCH','/rest/v1/prompts?id=eq.'+encodeURIComponent(id),{video:null});
+        }
+      }else{
+        id=(name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'prompt')+'-'+Math.random().toString(36).slice(2,6);
+        await adm('POST','/rest/v1/prompts',{id:id,name:name,prompt:pr,video:null,back:false,sort_order:Math.floor(Date.now()/1000)},{Prefer:'return=minimal'});
+      }
+      if(f){er.textContent='Enviando vídeo…';await admUpload(id,f)}
+      $('adlg').close();await reload();
+    }catch(x){er.textContent=x.message||'Não foi possível salvar.'}
+    btn.disabled=false;
+  };
 
   var newPhoto=null;
   function toDataUrl(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=128,cv=document.createElement('canvas');cv.width=cv.height=s;var x=cv.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);res(cv.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
@@ -163,7 +327,8 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
     if(p1!==p2){se.textContent='As senhas não conferem.';return}
     btn.disabled=true;
     try{
-      var salt=me.salt,passHash=me.passHash;if(p1){salt=rnd();passHash=await kdf(p1,salt)}
+      var salt=me.salt,passHash=me.passHash;if(me.admin&&p1){await adm('PUT','/auth/v1/user',{password:p1});p1=''}
+      if(p1){salt=rnd();passHash=await kdf(p1,salt)}
       me.name=$('pn').value.trim();if(newPhoto)me.photo=newPhoto;me.salt=salt;me.passHash=passHash;
       ls('pv_acc_'+me.eh,JSON.stringify({name:me.name,photo:me.photo,passHash:passHash,salt:salt}));
       setAv($('hav'),me);$('dlg').close();
@@ -171,7 +336,15 @@ dialog input[type=text],dialog input[type=password]{width:100%;background:#07040
     btn.disabled=false;
   };
 
-  var s=ls('pv_s');if(s){try{var o=JSON.parse(s);enter(o.eh,o.email,getAcc(o.eh))}catch(e){}}
+  
+  var dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('inst').hidden=false});
+  $('inst').onclick=function(){if(dp){dp.prompt();dp=null;$('inst').hidden=true}};
+  window.addEventListener('appinstalled',function(){$('inst').hidden=true});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(ios&&!standalone)$('ioshint').hidden=false;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  (async function(){var s=ls('pv_s');if(!s)return;try{var o=JSON.parse(s);if(o.email===OWNER){if(!(await ensureTok())){ls('pv_s',null);return}}enter(o.eh,o.email,getAcc(o.eh))}catch(e){}})();
 })();
 </script>
 </body>
