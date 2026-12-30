@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <title>Prompt Viral AI</title>
 <meta name="claude:search" content="Prompt Viral AI: plataforma com login por e-mail e senha e uma galeria de prompts para criar vídeos com IA. Cards verticais escuros com neon roxo e azul, vídeo de exemplo, nome do prompt e botão Copiar Prompt. Tem configurações de perfil com foto, nome e troca de senha.">
+<link rel="preconnect" href="https://vaoqgsnsnwmthytffndz.supabase.co" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
-<link <link rel="icon" type="image/png" href="/logo.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Prompt Viral">
@@ -167,7 +168,7 @@ dialog select{width:100%;background:#07040f;border:1px solid var(--gd);color:var
   }
   function fb(t){return new Promise(function(r){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();r()})}
 
-  var SB='https://vaoqgsnsnwmthytffndz.supabase.co',KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhb3Fnc25zbndtdGh5dGZmbmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjY2OTEsImV4cCI6MjExMzM0MjY5MX0.24MuQp_YYeGQSJg-QhXgaDjbtDb0CQ2YLVo9rU-BzFg",OWNER='erickrodriguesdacruz360@gmail.com',tok=null,remote={},PL=[],rendered=false,editingP=null,curCat='todos',io=null;
+  var SB='https://vaoqgsnsnwmthytffndz.supabase.co',KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhb3Fnc25zbndtdGh5dGZmbmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjY2OTEsImV4cCI6MjExMzM0MjY5MX0.24MuQp_YYeGQSJg-QhXgaDjbtDb0CQ2YLVo9rU-BzFg",OWNER='erickrodriguesdacruz360@gmail.com',tok=null,remote={},PL=[],rendered=false,editingP=null,curCat='todos',ioL=null,ioP=null;
   var HA={apikey:KEY,Authorization:'Bearer '+KEY},PUB=SB+'/storage/v1/object/public/videos/';
   function sbSave(j){tok=j.access_token;ls('pv_sb',JSON.stringify({a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in||3600)*1000}))}
   async function sbLogin(em,pw){
@@ -227,18 +228,22 @@ dialog select{width:100%;background:#07040f;border:1px solid var(--gd);color:var
   }
   /* mídia leve: vídeo só carrega e toca quando aparece na tela */
   function getIO(){
-    if(io||!window.IntersectionObserver)return io;
-    io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(ioL||!window.IntersectionObserver)return ioL;
+    /* carrega com antecedência (uns 2 cards à frente) e descarrega o que ficou longe */
+    ioL=new IntersectionObserver(function(es){es.forEach(function(e){
+      var v=e.target;
+      if(e.isIntersecting){if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src}}
+      else{v.pause();if(v.getAttribute('src')){v.removeAttribute('src');v.load()}}
+    })},{rootMargin:'300px 0px 1300px 0px'});
+    /* só toca o que está realmente na tela */
+    ioP=new IntersectionObserver(function(es){es.forEach(function(e){
       var v=e.target;
       if(e.isIntersecting){
-        if(!v.getAttribute('src'))v.src=v.dataset.src;
+        if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src}
         var p=v.play();if(p&&p.catch)p.catch(function(){});
-      }else{
-        v.pause();
-        if(v.getAttribute('src')){v.removeAttribute('src');v.load()}
-      }
-    })},{rootMargin:'120px 0px'});
-    return io;
+      }else v.pause();
+    })},{threshold:0.2});
+    return ioL;
   }
   document.addEventListener('visibilitychange',function(){
     document.querySelectorAll('video').forEach(function(v){
@@ -255,7 +260,7 @@ dialog select{width:100%;background:#07040f;border:1px solid var(--gd);color:var
     var po=bundledPoster(it);if(po)v.poster=po;
     v.dataset.src=src;
     var o=getIO();
-    if(o)o.observe(v);else{v.src=src;v.autoplay=true}
+    if(o){o.observe(v);ioP.observe(v)}else{v.src=src;v.autoplay=true}
     return v;
   }
   function addLabel(it){return it.category==='foto'?'+ Adicionar foto':'+ Adicionar vídeo'}
@@ -280,10 +285,13 @@ dialog select{width:100%;background:#07040f;border:1px solid var(--gd);color:var
     };
     inp.click();
   }
+  function sig(){return JSON.stringify([PL.map(function(x){return[x.id,x.name,x.prompt,x.video,x.category,x.back,x.sort_order]}),Object.keys(remote).sort().map(function(k){return[k,remote[k]]})])}
   function render(){
     if(rendered)return;rendered=true;
-    var m=$('msg');m.hidden=false;m.textContent='Carregando…';
-    Promise.all([loadPrompts(),loadRemote()]).then(function(){build()});
+    /* mostra já a lista que veio no pacote; o Supabase atualiza em seguida */
+    PL=window.PROMPTS.map(function(x,i){return{id:x.id,name:x.name,prompt:x.prompt,video:x.video,back:x.back,category:x.category||'video',sort_order:i}});
+    remote={};build();var s0=sig();
+    Promise.all([loadPrompts(),loadRemote()]).then(function(){if(sig()!==s0)build()});
   }
   function reload(){return Promise.all([loadPrompts(),loadRemote()]).then(function(){build()})}
   Array.prototype.forEach.call(document.querySelectorAll('.cat'),function(b){
@@ -296,7 +304,7 @@ dialog select{width:100%;background:#07040f;border:1px solid var(--gd);color:var
   });
   function build(){
     var grid=$('grid');
-    if(io)io.disconnect();
+    if(ioL){ioL.disconnect();ioP.disconnect()}
     grid.textContent='';
     var list=PL.filter(function(x){return curCat==='todos'||x.category===curCat});
     list.sort(function(a,b){
